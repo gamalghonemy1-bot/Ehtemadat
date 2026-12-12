@@ -13,7 +13,6 @@ dependencies:
   google_fonts: ^6.2.1
   url_launcher: ^6.3.0
   intl: any
-  appwrite: ^14.0.0
 flutter:
   uses-material-design: true
   assets:
