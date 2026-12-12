@@ -7,6 +7,8 @@ class Api {
   static Map<String, String> get _headers => {
         'X-Appwrite-Project': Config.projectId,
         'Content-Type': 'application/json',
+        // identifies the Android app to Appwrite (register this package as a platform)
+        'Origin': 'appwrite-android://com.malath.ehtemadat',
       };
 
   static Future<List<Approval>> fetchApprovals() async {
@@ -14,14 +16,14 @@ class Api {
     var offset = 0;
     while (true) {
       final uri = Uri.parse(
-              '${Config.endpoint}/databases/${Config.databaseId}/collections/approvals/documents')
+              '${Config.endpoint}/tablesdb/${Config.databaseId}/tables/approvals/rows')
           .replace(queryParameters: {
         'queries[0]': 'limit(100)',
         'queries[1]': 'offset($offset)',
       });
       final res = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) throw Exception('Appwrite ${res.statusCode}');
-      final docs = (json.decode(utf8.decode(res.bodyBytes))['documents'] as List);
+      final docs = (json.decode(utf8.decode(res.bodyBytes))['rows'] as List);
       out.addAll(docs.map((e) => Approval.fromJson(e as Map<String, dynamic>)));
       if (docs.length < 100) break;
       offset += 100;
