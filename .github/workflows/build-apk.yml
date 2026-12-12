@@ -32,7 +32,8 @@ jobs:
           )
           if "android.permission.INTERNET" not in s:
               s = s.replace("<application", add, 1)
-          s = s.replace('android:label="ehtemadat"', 'android:label="اعتمادات أعمال الكهرباء"')
+          import re
+          s = re.sub(r'android:label="[^"]*"', 'android:label="اعتمادات أعمال الكهرباء"', s, count=1)
           open(f, "w", encoding="utf-8").write(s)
           print(s)
           PY
