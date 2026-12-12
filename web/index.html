@@ -49,23 +49,23 @@ const GOVS = [['القاهرة','Cairo'],['الجيزة','Giza'],['الإسكن�
 const I18N = {
  ar:{app:'اعتمادات أعمال الكهرباء',sub:'بوابة الموزعين والإدارة',company:'شركة ملاذ للبرمجيات',about:'عن المطور',devName:'م / جمال غنيمي',
   login:'تسجيل الدخول',register:'حساب جديد',name:'الاسم',email:'البريد الإلكتروني',password:'كلمة المرور (8 أحرف على الأقل)',logout:'خروج',
-  mine:'موقعي',admin:'الإدارة',lang:'English',save:'حفظ وإرسال للاعتماد',
+  mine:'موقعي',admin:'الإدارة',lang:'English',save:'حفظ وإرسال للمراجعة',
   fName:'اسم الموزع / المعرض',fPhones:'أرقام التليفون (افصل بفاصلة)',fAddr:'العنوان',fGovs:'المحافظات التي تغطيها',fBrands:'الشركات / العلامات التي توزعها (افصل بفاصلة)',fNotes:'ملاحظات',
   fLat:'خط العرض (Lat)',fLng:'خط الطول (Lng)',geo:'استخدم موقعي الحالي',
-  st_pending:'بانتظار موافقة الإدارة',st_approved:'معتمد ومنشور',st_rejected:'مرفوض',
-  hintPending:'بياناتك مرسلة للمراجعة ولن تظهر للمستخدمين إلا بعد موافقة الإدارة. أي تعديل يعيدها للمراجعة.',
+  st_pending:'بانتظار المراجعة',st_approved:'منشور',st_rejected:'غير منشور',
+  hintPending:'بياناتك تُرسل لإدارة المنصة للمراجعة، ولن تظهر للمستخدمين إلا بعد نشرها. أي تعديل يعيدها للمراجعة.',
   saved:'تم الحفظ وإرساله للمراجعة',need:'الاسم ورقم تليفون واحد على الأقل مطلوبان',
-  approve:'اعتماد',reject:'رفض',all:'الكل',none:'لا توجد بيانات',loading:'جاري التحميل...',
+  approve:'نشر',reject:'عدم النشر',all:'الكل',none:'لا توجد بيانات',loading:'جاري التحميل...',
   phones:'التليفونات',govs:'المحافظات',brands:'العلامات',close:'إغلاق',yourStatus:'حالة موقعك'},
  en:{app:'Electrical Approvals',sub:'Distributors & admin portal',company:'Malath Software',about:'About the developer',devName:'Eng. Gamal Ghoneimy',
   login:'Sign in',register:'New account',name:'Name',email:'Email',password:'Password (min 8 characters)',logout:'Sign out',
-  mine:'My Location',admin:'Admin',lang:'العربية',save:'Save & submit for approval',
+  mine:'My Location',admin:'Admin',lang:'العربية',save:'Save & submit for review',
   fName:'Distributor / showroom name',fPhones:'Phone numbers (comma separated)',fAddr:'Address',fGovs:'Governorates you cover',fBrands:'Companies / brands you distribute (comma separated)',fNotes:'Notes',
   fLat:'Latitude',fLng:'Longitude',geo:'Use my current location',
-  st_pending:'Waiting for admin approval',st_approved:'Approved & published',st_rejected:'Rejected',
-  hintPending:'Your data was sent for review and will only be visible to users after admin approval. Any edit sends it back for review.',
+  st_pending:'Waiting for review',st_approved:'Published',st_rejected:'Not published',
+  hintPending:'Your data is sent to the platform admin for review and is only visible to users once published. Any edit sends it back for review.',
   saved:'Saved and submitted for review',need:'Name and at least one phone number are required',
-  approve:'Approve',reject:'Reject',all:'All',none:'No data',loading:'Loading...',
+  approve:'Publish',reject:'Don\'t publish',all:'All',none:'No data',loading:'Loading...',
   phones:'Phones',govs:'Governorates',brands:'Brands',close:'Close',yourStatus:'Your listing status'}
 };
 let S = {lang:localStorage.getItem('lang')||'ar',user:null,view:'login',tab:'login',mine:null,list:[],filter:'pending',err:'',ok:'',busy:false,about:false,draft:null};
@@ -86,8 +86,8 @@ async function api(method, path, body){
   return j;
 }
 const tbl = n => `/tablesdb/${CFG.database}/tables/${n}/rows`;
-const privPerms = uid => [`read("user:${uid}")`,`update("user:${uid}")`,`delete("user:${uid}")`,'read("label:admin")','update("label:admin")','delete("label:admin")'];
-const pubPerms = uid => [...privPerms(uid),'read("any")'];
+// users can only grant permissions to roles they hold (themselves); admins get table-level access
+const privPerms = uid => [`read("user:${uid}")`,`update("user:${uid}")`,`delete("user:${uid}")`];
 async function listRows(table, jq, lq){
   const qs = a => a.map((x,i)=>`queries[${i}]=${encodeURIComponent(typeof x==='string'?x:JSON.stringify(x))}`).join('&');
   try { return (await api('GET', tbl(table)+'?'+qs([...jq,{method:'limit',values:[100]}]))).rows || []; }
@@ -140,7 +140,18 @@ function geo(){
 function openAdmin(){ S.view='admin'; run(async()=>{ S.list = await listRows('distributors',[],[]); }); }
 function openMine(){ S.view='mine'; render(); }
 function setStatus(id, owner, status){ run(async()=>{
-  await api('PATCH', tbl('distributors')+'/'+id, {data:{status}, permissions: status==='approved'?pubPerms(owner):privPerms(owner)});
+  const r = S.list.find(x=>x.$id===id);
+  await api('PATCH', tbl('distributors')+'/'+id, {data:{status}});
+  const pub = tbl('distributors_public');
+  if(status==='approved'){
+    const d = {};
+    ['owner_id','name','phones','address','governorates','brands','notes'].forEach(k=>{ if(r[k]!==undefined && r[k]!==null) d[k]=r[k]; });
+    ['lat','lng'].forEach(k=>{ if(typeof r[k]==='number') d[k]=r[k]; });
+    try{ await api('POST', pub, {rowId:id, data:d, permissions:['read("any")']}); }
+    catch(e){ await api('PATCH', pub+'/'+id, {data:d}); }
+  } else {
+    try{ await api('DELETE', pub+'/'+id); }catch(e){}
+  }
   S.list = await listRows('distributors',[],[]); }); }
 
 /* ---------- views ---------- */
