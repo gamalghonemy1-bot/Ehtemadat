@@ -34,6 +34,16 @@ class _HomePageState extends State<HomePage> {
           child: Text(s.t('sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Colors.white60)),
         ),
         Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+          child: Text(
+            s.fromServer
+                ? (s.lang == 'ar' ? '● متصل بالسيرفر' : '● Connected to server')
+                : (s.lang == 'ar' ? '● بيانات محلية: ' : '● Local data: ') + (s.error ?? ''),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: s.fromServer ? Colors.greenAccent : Colors.orangeAccent),
+          ),
+        ),
+        Padding(
           padding: const EdgeInsets.all(12),
           child: SegmentedButton<Role>(
             segments: [
