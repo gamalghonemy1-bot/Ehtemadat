@@ -10,7 +10,8 @@ print("endpoint:", EP, "| project id length:", len(PID), "| api key length:", le
 H = {"X-Appwrite-Project": PID,
      "X-Appwrite-Key": KEY,
      "Content-Type": "application/json"}
-DB, COL = "ehtemadat", "approvals"
+DB_ENV = os.environ.get("APPWRITE_DATABASE_ID", "").strip()
+DB, COL = (DB_ENV or "ehtemadat"), "approvals"
 
 def call(method, path, body=None, ok_conflict=True):
     req = urllib.request.Request(EP + path, method=method, headers=H,
@@ -24,7 +25,10 @@ def call(method, path, body=None, ok_conflict=True):
             return {"conflict": True}
         print("ERROR", e.code, path, txt); sys.exit(1)
 
-call("POST", "/databases", {"databaseId": DB, "name": "Ehtemadat"})
+if not DB_ENV:  # free plan allows 1 database: when an id is given we reuse that one
+    call("POST", "/databases", {"databaseId": DB, "name": "Ehtemadat"})
+else:
+    print("using existing database:", DB)
 call("POST", f"/databases/{DB}/collections", {
     "collectionId": COL, "name": "Approvals", "documentSecurity": False,
     "permissions": ['read("any")']})
