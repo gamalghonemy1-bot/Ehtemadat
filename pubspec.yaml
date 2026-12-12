@@ -1,0 +1,20 @@
+name: ehtemadat
+description: اعتمادات أعمال الكهرباء - Electrical Approvals
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.2
+  google_fonts: ^6.2.1
+  url_launcher: ^6.3.0
+  http: ^1.2.2
+  intl: any
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/approvals.json
