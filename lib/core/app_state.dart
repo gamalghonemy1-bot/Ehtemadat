@@ -15,17 +15,22 @@ class AppState extends ChangeNotifier {
   final Set<int> favorites = {};
 
   bool fromServer = false;
+  String? error;
 
   Future<void> load() async {
     if (Config.enabled) {
       try {
         items = await Api.fetchApprovals();
         fromServer = true;
+        error = null;
         notifyListeners();
         return;
-      } catch (_) {
+      } catch (e) {
         // fall back to the bundled data when offline or not configured
+        error = e.toString();
       }
+    } else {
+      error = 'projectId is empty in config.dart';
     }
     final raw = await rootBundle.loadString('assets/data/approvals.json');
     items = (json.decode(raw) as List).map((e) => Approval.fromJson(e)).toList();
