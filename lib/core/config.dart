@@ -3,6 +3,6 @@
 class Config {
   static const endpoint = 'https://cloud.appwrite.io/v1'; // copy yours from Settings
   static const projectId = '6b1c9e2f0000481282e3';
-  static const databaseId = 'ehtemadat';
+  static const databaseId = '6b1cbe8f0022610ebdab';
   static bool get enabled => projectId.isNotEmpty;
 }
