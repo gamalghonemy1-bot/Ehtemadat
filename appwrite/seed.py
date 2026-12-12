@@ -6,6 +6,9 @@ import json, os, sys, time, urllib.request, urllib.error
 EP = os.environ["APPWRITE_ENDPOINT"].strip().rstrip("/")
 PID = os.environ["APPWRITE_PROJECT_ID"].strip()
 KEY = os.environ["APPWRITE_API_KEY"].strip()
+if not KEY:
+    print("API KEY IS EMPTY: the APPWRITE_API_KEY secret has no value (or only spaces). Re-create the secret and paste the key again.")
+    sys.exit(1)
 print("endpoint:", EP, "| project id length:", len(PID), "| api key length:", len(KEY))
 H = {"X-Appwrite-Project": PID,
      "X-Appwrite-Key": KEY,
@@ -26,13 +29,13 @@ def call(method, path, body=None, ok_conflict=True):
         print("ERROR", e.code, path, txt); sys.exit(1)
 
 if not DB_ENV:  # free plan allows 1 database: when an id is given we reuse that one
-    call("POST", "/databases", {"databaseId": DB, "name": "Ehtemadat"})
+    call("POST", "/tablesdb", {"databaseId": DB, "name": "Ehtemadat"})
 else:
     print("using existing database:", DB)
-call("POST", f"/databases/{DB}/collections", {
-    "collectionId": COL, "name": "Approvals", "documentSecurity": False,
+call("POST", f"/tablesdb/{DB}/tables", {
+    "tableId": COL, "name": "Approvals", "rowSecurity": False,
     "permissions": ['read("any")']})
-base = f"/databases/{DB}/collections/{COL}/attributes"
+base = f"/tablesdb/{DB}/tables/{COL}/columns"
 for key, size, arr in [("category",100,False),("company",300,False),("brand",300,False),
                        ("products",2000,False),("expiry",10,False),("notes",500,False),("phones",40,True)]:
     call("POST", base + "/string", {"key": key, "size": size, "required": False, "array": arr})
@@ -40,7 +43,7 @@ call("POST", base + "/boolean", {"key": "renewing", "required": False})
 
 print("waiting for attributes...")
 for _ in range(40):
-    attrs = call("GET", base)["attributes"]
+    attrs = call("GET", base)["columns"]
     if attrs and all(a["status"] == "available" for a in attrs) and len(attrs) >= 8:
         break
     time.sleep(3)
@@ -48,8 +51,8 @@ for _ in range(40):
 data = json.load(open(os.path.join(os.path.dirname(__file__), "..", "assets", "data", "approvals.json"), encoding="utf-8"))
 for d in data:
     doc = {k: d[k] for k in ("category","company","brand","products","expiry","notes","phones","renewing")}
-    docp = f"/databases/{DB}/collections/{COL}/documents"
-    r = call("POST", docp, {"documentId": str(d["id"]), "data": doc})
+    docp = f"/tablesdb/{DB}/tables/{COL}/rows"
+    r = call("POST", docp, {"rowId": str(d["id"]), "data": doc})
     if r.get("conflict"):
         call("PATCH", f"{docp}/{d['id']}", {"data": doc})
 print(f"done: {len(data)} approvals")
