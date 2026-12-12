@@ -3,9 +3,12 @@ Env: APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID, APPWRITE_API_KEY
 Safe to re-run (existing items are updated)."""
 import json, os, sys, time, urllib.request, urllib.error
 
-EP = os.environ["APPWRITE_ENDPOINT"].rstrip("/")
-H = {"X-Appwrite-Project": os.environ["APPWRITE_PROJECT_ID"],
-     "X-Appwrite-Key": os.environ["APPWRITE_API_KEY"],
+EP = os.environ["APPWRITE_ENDPOINT"].strip().rstrip("/")
+PID = os.environ["APPWRITE_PROJECT_ID"].strip()
+KEY = os.environ["APPWRITE_API_KEY"].strip()
+print("endpoint:", EP, "| project id length:", len(PID), "| api key length:", len(KEY))
+H = {"X-Appwrite-Project": PID,
+     "X-Appwrite-Key": KEY,
      "Content-Type": "application/json"}
 DB, COL = "ehtemadat", "approvals"
 
