@@ -14,7 +14,7 @@ H = {"X-Appwrite-Project": PID, "X-Appwrite-Key": KEY, "Content-Type": "applicat
 DB_ENV = os.environ.get("APPWRITE_DATABASE_ID", "").strip()
 DB = DB_ENV or "ehtemadat"
 
-def call(method, path, body=None, ok_conflict=True):
+def call(method, path, body=None, ok_conflict=True, fatal=True):
     req = urllib.request.Request(EP + path, method=method, headers=H,
                                  data=json.dumps(body).encode() if body is not None else None)
     try:
@@ -24,6 +24,9 @@ def call(method, path, body=None, ok_conflict=True):
         txt = e.read().decode()
         if e.code == 409 and ok_conflict:
             return {"conflict": True}
+        if not fatal:
+            print("WARNING", e.code, path, txt)
+            return {"failed": True}
         print("ERROR", e.code, path, txt); sys.exit(1)
 
 if not DB_ENV:  # free plan allows 1 database: when an id is given we reuse that one
@@ -58,7 +61,7 @@ def ensure_table(tid, name, perms, row_security, strings, bools=(), floats=(), i
 ensure_table("approvals", "Approvals",
     ['read("any")', 'create("label:admin")', 'update("label:admin")', 'delete("label:admin")'], False,
     [("category",100,False),("company",300,False),("brand",300,False),("products",2000,False),
-     ("expiry",10,False),("notes",500,False),("phones",40,True)], bools=["renewing"])
+     ("expiry",10,False),("notes",500,False),("phones",40,True),("image_id",50,False)], bools=["renewing"])
 
 # 2) distributors (private): any signed-in user can create a row; the owner sees only own rows;
 #    admins (label "admin") get table-level access to all rows.
@@ -81,6 +84,43 @@ ensure_table("prices", "Prices",
     [("owner_id",50,False),("approval_id",50,False),("item",300,False),("unit",40,False),("notes",300,False)],
     floats=["price"],
     indexes=[("idx_owner", ["owner_id"]), ("idx_approval", ["approval_id"])])
+
+# 6) supplier submissions (new/updated approvals with a proof document) - reviewed by admin
+ensure_table("submissions", "Submissions", ['create("users")'] + ADMIN, True,
+    [("owner_id",50,False),("company",300,False),("brand",300,False),("category",100,False),("products",2000,False),
+     ("expiry",10,False),("notes",500,False),("phones",40,True),("doc_id",50,False),("status",20,False),
+     ("admin_note",300,False),("approval_id",50,False)], bools=["renewing"],
+    indexes=[("idx_owner", ["owner_id"]), ("idx_status", ["status"])])
+
+# 7) ads shown in the app (public read, admin managed)
+ensure_table("ads", "Ads",
+    ['read("any")', 'create("label:admin")', 'update("label:admin")', 'delete("label:admin")'], False,
+    [("title",200,False),("image_id",50,False),("link",500,False),("company",200,False),
+     ("status",20,False),("starts_at",10,False),("ends_at",10,False)])
+
+# 8) subscriptions: payment requests (user creates, admin reviews) and subscriptions (admin only writes)
+ensure_table("payment_requests", "Payment requests", ['create("users")'] + ADMIN, True,
+    [("owner_id",50,False),("receipt_id",50,False),("note",300,False),("status",20,False)], floats=["amount"],
+    indexes=[("idx_owner", ["owner_id"]), ("idx_status", ["status"])])
+ensure_table("subscriptions", "Subscriptions",
+    ['read("users")', 'create("label:admin")', 'update("label:admin")', 'delete("label:admin")'], False,
+    [("owner_id",50,False),("ends_at",10,False),("plan",20,False)])
+
+# 5) storage bucket for product images (public read, admin write). Non-fatal if the key lacks storage scopes.
+BUCKET = {"name": "Product images",
+          "permissions": ['read("any")', 'create("label:admin")', 'update("label:admin")', 'delete("label:admin")'],
+          "fileSecurity": False, "enabled": True, "maximumFileSize": 5242880,
+          "allowedFileExtensions": ["jpg", "jpeg", "png", "webp"]}
+call("POST", "/storage/buckets", dict(BUCKET, bucketId="product-images"), fatal=False)
+call("PUT", "/storage/buckets/product-images", BUCKET, fatal=False)
+
+# private buckets: users upload their own files (visible to the owner + admins)
+PRIVATE = {"permissions": ['create("users")', 'read("label:admin")', 'delete("label:admin")'],
+           "fileSecurity": True, "enabled": True, "maximumFileSize": 5242880,
+           "allowedFileExtensions": ["jpg", "jpeg", "png", "webp", "pdf"]}
+for bid, bname in (("documents", "Approval documents"), ("receipts", "Payment receipts")):
+    call("POST", "/storage/buckets", dict(PRIVATE, bucketId=bid, name=bname), fatal=False)
+    call("PUT", f"/storage/buckets/{bid}", dict(PRIVATE, name=bname), fatal=False)
 
 data = json.load(open(os.path.join(os.path.dirname(__file__), "..", "assets", "data", "approvals.json"), encoding="utf-8"))
 docp = f"/tablesdb/{DB}/tables/approvals/rows"
