@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اعتمادات أعمال الكهرباء - بوابة الموزعين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>
+:root{--navy:#0b1f3a;--surface:#12294a;--gold:#d9a441;--text:#eef2f8;--mut:#9fb0c8;--ok:#2e9e5b;--warn:#e0a800;--bad:#d64545}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--text);font-family:'Cairo',system-ui,sans-serif;min-height:100vh;padding-bottom:64px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;background:var(--surface);border-bottom:1px solid #1d3a63}
+header h1{font-size:18px;margin:0;flex:1;min-width:200px}
+header small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+main{max-width:920px;margin:0 auto;padding:18px}
+.card{background:var(--surface);border-radius:16px;padding:18px;margin-bottom:14px}
+.btn{background:var(--gold);color:var(--navy);border:0;border-radius:10px;padding:10px 16px;font:600 14px 'Cairo',sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn.bad{background:var(--bad);color:#fff}.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5}
+label{display:block;margin:12px 0 4px;color:var(--gold);font-size:13px}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #27487a;background:#0e2444;color:var(--text);font:400 14px 'Cairo',sans-serif}
+textarea{min-height:70px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:0 0 auto}
+.tabs .on{background:var(--gold);color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.grid label{display:flex;align-items:center;gap:6px;margin:0;color:var(--text);font-size:13px}
+.grid input{width:auto}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid}
+.b-pending{color:var(--warn);border-color:var(--warn)}.b-approved{color:var(--ok);border-color:var(--ok)}.b-rejected{color:var(--bad);border-color:var(--bad)}
+.msg{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px}
+.msg.err{background:#3b1b22;color:#ffb4b4}.msg.ok{background:#16352a;color:#a6f0c6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut);font-size:13px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--surface);text-align:center;padding:10px;color:var(--gold);font-weight:600;font-size:13px;border-top:1px solid #1d3a63}
+.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal{background:var(--surface);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+const CFG = window.APP_CONFIG;
+const GOVS = [['القاهرة','Cairo'],['الجيزة','Giza'],['الإسكندرية','Alexandria'],['القليوبية','Qalyubia'],['بورسعيد','Port Said'],['السويس','Suez'],['الدقهلية','Dakahlia'],['الشرقية','Sharqia'],['الغربية','Gharbia'],['المنوفية','Monufia'],['البحيرة','Beheira'],['كفر الشيخ','Kafr El Sheikh'],['دمياط','Damietta'],['الإسماعيلية','Ismailia'],['شمال سيناء','North Sinai'],['جنوب سيناء','South Sinai'],['الفيوم','Fayoum'],['بني سويف','Beni Suef'],['المنيا','Minya'],['أسيوط','Assiut'],['سوهاج','Sohag'],['قنا','Qena'],['الأقصر','Luxor'],['أسوان','Aswan'],['البحر الأحمر','Red Sea'],['الوادي الجديد','New Valley'],['مطروح','Matrouh']];
+const I18N = {
+ ar:{app:'اعتمادات أعمال الكهرباء',sub:'بوابة الموزعين والإدارة',company:'شركة ملاذ للبرمجيات',about:'عن المطور',devName:'م / جمال غنيمي',
+  login:'تسجيل الدخول',register:'حساب جديد',name:'الاسم',email:'البريد الإلكتروني',password:'كلمة المرور (8 أحرف على الأقل)',logout:'خروج',
+  mine:'موقعي',admin:'الإدارة',lang:'English',save:'حفظ وإرسال للمراجعة',
+  fName:'اسم الموزع / المعرض',fPhones:'أرقام التليفون (افصل بفاصلة)',fAddr:'العنوان',fGovs:'المحافظات التي تغطيها',fBrands:'الشركات / العلامات التي توزعها (افصل بفاصلة)',fNotes:'ملاحظات',
+  fLat:'خط العرض (Lat)',fLng:'خط الطول (Lng)',geo:'استخدم موقعي الحالي',
+  st_pending:'بانتظار المراجعة',st_approved:'منشور',st_rejected:'غير منشور',
+  hintPending:'بياناتك تُرسل لإدارة المنصة للمراجعة، ولن تظهر للمستخدمين إلا بعد نشرها. أي تعديل يعيدها للمراجعة.',
+  saved:'تم الحفظ وإرساله للمراجعة',need:'الاسم ورقم تليفون واحد على الأقل مطلوبان',
+  approve:'نشر',reject:'عدم النشر',all:'الكل',none:'لا توجد بيانات',loading:'جاري التحميل...',
+  phones:'التليفونات',govs:'المحافظات',brands:'العلامات',close:'إغلاق',yourStatus:'حالة موقعك',
+  apps:'الاعتمادات',add:'إضافة اعتماد',edit:'تعديل',del:'حذف',confirmDel:'تأكيد حذف هذا الاعتماد؟',aCompany:'الشركة',aBrand:'العلامة التجارية',aCategory:'القسم',
+  aProducts:'المنتجات المعتمدة',aExpiry:'تاريخ انتهاء الاعتماد',aRenewing:'جاري التجديد',aPhones:'أرقام التواصل (افصل بفاصلة)',aNotes:'ملاحظات',search:'بحث',back:'رجوع',saveA:'حفظ',
+  stValid:'ساري',stSoon:'ينتهي قريباً',stExpired:'منتهي',stRenew:'منتهي - جاري التجديد',days:'يوم',needApp:'الشركة والقسم وتاريخ الانتهاء مطلوبة',saved2:'تم الحفظ، والتغيير ظاهر في التطبيق',count:'عدد الاعتمادات',expiresOn:'ينتهي في',
+  pricesTab:'أسعاري',pCompany:'الشركة / الاعتماد',pItem:'الصنف / الموديل (مثال: كابل 3×2.5 مم)',pUnit:'الوحدة',pPrice:'السعر (جنيه)',pAdd:'إضافة سعر',
+  needPrice:'اختر الشركة واكتب الصنف والسعر',savedP:'تم حفظ السعر',confirmDelP:'حذف هذا السعر؟',egp:'جنيه',
+  pHint:'تظهر أسعارك في التطبيق بعد نشر حسابك كموزع من الإدارة، ويمكنك تعديلها في أي وقت دون مراجعة.'},
+ en:{app:'Electrical Approvals',sub:'Distributors & admin portal',company:'Malath Software',about:'About the developer',devName:'Eng. Gamal Ghoneimy',
+  login:'Sign in',register:'New account',name:'Name',email:'Email',password:'Password (min 8 characters)',logout:'Sign out',
+  mine:'My Location',admin:'Admin',lang:'العربية',save:'Save & submit for review',
+  fName:'Distributor / showroom name',fPhones:'Phone numbers (comma separated)',fAddr:'Address',fGovs:'Governorates you cover',fBrands:'Companies / brands you distribute (comma separated)',fNotes:'Notes',
+  fLat:'Latitude',fLng:'Longitude',geo:'Use my current location',
+  st_pending:'Waiting for review',st_approved:'Published',st_rejected:'Not published',
+  hintPending:'Your data is sent to the platform admin for review and is only visible to users once published. Any edit sends it back for review.',
+  saved:'Saved and submitted for review',need:'Name and at least one phone number are required',
+  approve:'Publish',reject:'Don\'t publish',all:'All',none:'No data',loading:'Loading...',
+  phones:'Phones',govs:'Governorates',brands:'Brands',close:'Close',yourStatus:'Your listing status',
+  apps:'Approvals',add:'Add approval',edit:'Edit',del:'Delete',confirmDel:'Delete this approval?',aCompany:'Company',aBrand:'Brand',aCategory:'Category',
+  aProducts:'Approved products',aExpiry:'Approval expiry date',aRenewing:'Renewal in progress',aPhones:'Contact numbers (comma separated)',aNotes:'Notes',search:'Search',back:'Back',saveA:'Save',
+  stValid:'Valid',stSoon:'Expiring soon',stExpired:'Expired',stRenew:'Expired - renewing',days:'days',needApp:'Company, category and expiry date are required',saved2:'Saved; the change is visible in the app',count:'Approvals',expiresOn:'Expires',
+  pricesTab:'My prices',pCompany:'Company / approval',pItem:'Item / model (e.g. cable 3x2.5 mm)',pUnit:'Unit',pPrice:'Price (EGP)',pAdd:'Add price',
+  needPrice:'Choose the company and enter the item and price',savedP:'Price saved',confirmDelP:'Delete this price?',egp:'EGP',
+  pHint:'Your prices show in the app once the admin publishes your distributor account. You can edit them anytime without review.'}
+};
+let S = {myPrices:[],pEdit:null,apps:[],q:'',edit:null,lang:localStorage.getItem('lang')||'ar',user:null,view:'login',tab:'login',mine:null,list:[],filter:'pending',err:'',ok:'',busy:false,about:false,draft:null};
+const t = k => I18N[S.lang][k] ?? k;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = id => (document.getElementById(id)||{}).value || '';
+const splitList = s => s.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
+const govLabel = ar => { const g = GOVS.find(x=>x[0]===ar); return g ? (S.lang==='ar'?g[0]:g[1]) : ar; };
+
+/* ---------- REST client (session kept via Appwrite's cookie fallback header) ---------- */
+async function api(method, path, body){
+  const h = {'Content-Type':'application/json','X-Appwrite-Project':CFG.project};
+  const fb = localStorage.getItem('cookieFallback'); if(fb) h['X-Fallback-Cookies'] = fb;
+  const r = await fetch(CFG.endpoint+path,{method,headers:h,body:body?JSON.stringify(body):undefined,credentials:'include'});
+  const f = r.headers.get('X-Fallback-Cookies'); if(f) localStorage.setItem('cookieFallback', f);
+  const txt = await r.text(); let j = {}; try{ j = JSON.parse(txt); }catch(e){}
+  if(!r.ok) throw new Error(j.message || ('HTTP '+r.status));
+  return j;
+}
+const tbl = n => `/tablesdb/${CFG.database}/tables/${n}/rows`;
+// users can only grant permissions to roles they hold (themselves); admins get table-level access
+const privPerms = uid => [`read("user:${uid}")`,`update("user:${uid}")`,`delete("user:${uid}")`];
+async function listRows(table, jq, lq){
+  const qs = a => a.map((x,i)=>`queries[${i}]=${encodeURIComponent(typeof x==='string'?x:JSON.stringify(x))}`).join('&');
+  try { return (await api('GET', tbl(table)+'?'+qs([...jq,{method:'limit',values:[100]}]))).rows || []; }
+  catch(e){ return (await api('GET', tbl(table)+'?'+qs([...lq,'limit(100)']))).rows || []; }
+}
+
+/* ---------- actions ---------- */
+const isAdmin = () => (S.user?.labels||[]).includes('admin');
+function snapshot(){ if(document.getElementById('f_name')) S.draft = readForm(); }
+function readForm(){
+  return {name:val('f_name'),phones:val('f_phones'),address:val('f_addr'),brands:val('f_brands'),notes:val('f_notes'),lat:val('f_lat'),lng:val('f_lng'),
+    governorates:[...document.querySelectorAll('input[name=gov]:checked')].map(x=>x.value)};
+}
+function fromRow(m){ return m ? {name:m.name,phones:(m.phones||[]).join(', '),address:m.address,brands:(m.brands||[]).join(', '),notes:m.notes,lat:m.lat??'',lng:m.lng??'',governorates:m.governorates||[]} : {governorates:[]}; }
+async function run(fn){ S.busy=true; S.err=''; S.ok=''; render(); try{ await fn(); }catch(e){ S.err=e.message; } S.busy=false; render(); }
+function toggleLang(){ snapshot(); S.lang = S.lang==='ar'?'en':'ar'; localStorage.setItem('lang',S.lang); render(); }
+function setTab(x){ S.tab=x; S.err=''; render(); }
+async function afterLogin(){
+  S.user = await api('GET','/account');
+  await loadMine();
+  S.view = 'mine';
+}
+async function loadMine(){
+  const rows = await listRows('distributors',[{method:'equal',attribute:'owner_id',values:[S.user.$id]}],[`equal("owner_id", ["${S.user.$id}"])`]);
+  S.mine = rows[0] || null; S.draft = null;
+}
+function doLogin(){ const email=val('email').trim(), password=val('password'); S.email=email;
+  run(async()=>{ await api('POST','/account/sessions/email',{email,password}); await afterLogin(); }); }
+function doRegister(){ const email=val('email').trim(), password=val('password'), name=val('name').trim()||email; S.email=email;
+  run(async()=>{
+  await api('POST','/account',{userId:'unique()',email,password,name});
+  await api('POST','/account/sessions/email',{email,password}); await afterLogin(); }); }
+function doLogout(){ run(async()=>{ try{ await api('DELETE','/account/sessions/current'); }catch(e){} localStorage.removeItem('cookieFallback'); S.user=null; S.mine=null; S.view='login'; S.tab='login'; }); }
+function saveMine(){
+  snapshot(); const f = S.draft;
+  if(!f.name.trim() || !splitList(f.phones).length){ S.err=t('need'); render(); return; }
+  run(async()=>{
+    const d = {owner_id:S.user.$id,name:f.name.trim(),phones:splitList(f.phones),address:f.address,governorates:f.governorates,brands:splitList(f.brands),notes:f.notes,status:'pending'};
+    const lat=parseFloat(f.lat), lng=parseFloat(f.lng); if(!isNaN(lat)) d.lat=lat; if(!isNaN(lng)) d.lng=lng;
+    const perms = privPerms(S.user.$id);
+    S.mine = S.mine ? await api('PATCH', tbl('distributors')+'/'+S.mine.$id, {data:d,permissions:perms})
+                    : await api('POST', tbl('distributors'), {rowId:'unique()',data:d,permissions:perms});
+    S.draft = null; S.ok = t('saved');
+  });
+}
+function geo(){
+  navigator.geolocation.getCurrentPosition(p=>{ document.getElementById('f_lat').value=p.coords.latitude.toFixed(6); document.getElementById('f_lng').value=p.coords.longitude.toFixed(6); },
+    e=>{ S.err=e.message; render(); });
+}
+function openAdmin(){ S.view='admin'; run(async()=>{ S.list = await listRows('distributors',[],[]); }); }
+function openMine(){ S.view='mine'; render(); }
+function setStatus(id, owner, status){ run(async()=>{
+  const r = S.list.find(x=>x.$id===id);
+  await api('PATCH', tbl('distributors')+'/'+id, {data:{status}});
+  const pub = tbl('distributors_public');
+  if(status==='approved'){
+    const d = {};
+    ['owner_id','name','phones','address','governorates','brands','notes'].forEach(k=>{ if(r[k]!==undefined && r[k]!==null) d[k]=r[k]; });
+    ['lat','lng'].forEach(k=>{ if(typeof r[k]==='number') d[k]=r[k]; });
+    try{ await api('POST', pub, {rowId:id, data:d, permissions:['read("any")']}); }
+    catch(e){ await api('PATCH', pub+'/'+id, {data:d}); }
+  } else {
+    try{ await api('DELETE', pub+'/'+id); }catch(e){}
+  }
+  S.list = await listRows('distributors',[],[]); }); }
+
+
+/* ---------- approvals management (data comes from the approving authority; admin only keeps it up to date) ---------- */
+async function listAll(table){
+  const qs = a => a.map((x,i)=>`queries[${i}]=${encodeURIComponent(typeof x==='string'?x:JSON.stringify(x))}`).join('&');
+  const out = []; let off = 0;
+  while(true){
+    let rows;
+    try{ rows = (await api('GET', tbl(table)+'?'+qs([{method:'limit',values:[100]},{method:'offset',values:[off]}]))).rows || []; }
+    catch(e){ rows = (await api('GET', tbl(table)+'?'+qs(['limit(100)',`offset(${off})`]))).rows || []; }
+    out.push(...rows); if(rows.length<100) break; off += 100;
+  }
+  return out;
+}
+const byId = (a,b) => (parseInt(a.$id)||0) - (parseInt(b.$id)||0);
+function openApps(){ S.view='apps'; run(async()=>{ S.apps = (await listAll('approvals')).sort(byId); }); }
+function newApp(){ S.edit = {}; S.view='appForm'; render(); }
+function editApp(id){ S.edit = S.apps.find(x=>x.$id===id); S.view='appForm'; render(); }
+function backApps(){ S.edit=null; S.view='apps'; render(); }
+function aStatus(r){
+  const days = Math.floor((new Date(r.expiry+'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000);
+  if(days<0) return r.renewing ? ['stRenew','b-pending',days] : ['stExpired','b-rejected',days];
+  if(days<=60) return ['stSoon','b-pending',days];
+  return ['stValid','b-approved',days];
+}
+function saveApp(){
+  const d = {company:val('a_company').trim(),brand:val('a_brand').trim(),category:val('a_category').trim(),products:val('a_products').trim(),
+    expiry:val('a_expiry'),notes:val('a_notes').trim(),phones:splitList(val('a_phones')),renewing:document.getElementById('a_renewing').checked};
+  if(!d.company || !d.category || !d.expiry){ S.edit = Object.assign({}, S.edit, d); S.err = t('needApp'); render(); return; }
+  run(async()=>{
+    if(S.edit && S.edit.$id){ await api('PATCH', tbl('approvals')+'/'+S.edit.$id, {data:d}); }
+    else { const next = Math.max(0, ...S.apps.map(x=>parseInt(x.$id)||0)) + 1;
+           await api('POST', tbl('approvals'), {rowId:String(next), data:d, permissions:['read("any")']}); }
+    S.apps = (await listAll('approvals')).sort(byId); S.view='apps'; S.edit=null; S.ok=t('saved2');
+  });
+}
+function delApp(id){ if(!confirm(t('confirmDel'))) return; run(async()=>{ await api('DELETE', tbl('approvals')+'/'+id); S.apps = S.apps.filter(x=>x.$id!==id); }); }
+function appList(){
+  const q = (S.q||'').toLowerCase();
+  const rows = S.apps.filter(r=>!q || [r.company,r.brand,r.category,r.products].some(x=>String(x||'').toLowerCase().includes(q)));
+  return rows.map(r=>{ const [k,cls,days] = aStatus(r); return `<div class="card">
+    <div class="row"><strong style="flex:1">${esc(r.company)}</strong><span class="badge ${cls}">${t(k)}</span></div>
+    <p class="muted">${esc(r.category)} • ${t('expiresOn')} ${esc(r.expiry)} (${days} ${t('days')})<br>${esc(r.brand||'')}</p>
+    <div class="row"><button class="btn ghost" onclick="editApp('${esc(r.$id)}')">${t('edit')}</button><button class="btn bad" onclick="delApp('${esc(r.$id)}')">${t('del')}</button></div></div>`; }).join('') || `<div class="card muted">${t('none')}</div>`;
+}
+function viewApps(){
+  return `<div class="card"><div class="row"><input id="q" style="flex:1;min-width:160px" placeholder="${t('search')}" value="${esc(S.q||'')}"
+    oninput="S.q=this.value;document.getElementById('applist').innerHTML=appList()"><button class="btn" onclick="newApp()">${t('add')}</button></div>
+    <p class="muted">${t('count')}: ${S.apps.length}</p></div><div id="applist">${appList()}</div>`;
+}
+function viewAppForm(){
+  const v = S.edit || {}; const cats = [...new Set(S.apps.map(x=>x.category))];
+  return `<div class="card">
+   <label>${t('aCompany')}</label><input id="a_company" value="${esc(v.company)}">
+   <label>${t('aBrand')}</label><input id="a_brand" value="${esc(v.brand)}">
+   <label>${t('aCategory')}</label><input id="a_category" list="cats" value="${esc(v.category)}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+   <label>${t('aProducts')}</label><textarea id="a_products">${esc(v.products)}</textarea>
+   <label>${t('aExpiry')}</label><input id="a_expiry" type="date" dir="ltr" value="${esc(v.expiry)}">
+   <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input id="a_renewing" type="checkbox" style="width:auto" ${v.renewing?'checked':''}> ${t('aRenewing')}</label>
+   <label>${t('aPhones')}</label><input id="a_phones" dir="ltr" value="${esc((v.phones||[]).join(', '))}">
+   <label>${t('aNotes')}</label><textarea id="a_notes">${esc(v.notes)}</textarea>
+   <p class="row"><button class="btn" ${S.busy?'disabled':''} onclick="saveApp()">${t('saveA')}</button><button class="btn ghost" onclick="backApps()">${t('back')}</button></p></div>`;
+}
+
+
+/* ---------- prices (each distributor manages own price lines) ---------- */
+const UNITS = [['قطعة','Piece'],['متر','Meter'],['لفة','Roll'],['كرتونة','Carton'],['طقم','Set'],['عبوة','Pack']];
+const myPriceQ = () => [[{method:'equal',attribute:'owner_id',values:[S.user.$id]}],[`equal("owner_id", ["${S.user.$id}"])`]];
+function openPrices(){ S.view='prices'; S.pEdit=null; run(async()=>{
+  if(!S.apps.length) S.apps = (await listAll('approvals')).sort(byId);
+  S.myPrices = await listRows('prices', ...myPriceQ()); }); }
+function editPrice(id){ S.pEdit = S.myPrices.find(x=>x.$id===id); render(); }
+function cancelPrice(){ S.pEdit=null; render(); }
+function savePrice(){
+  const d = {owner_id:S.user.$id,approval_id:val('p_app'),item:val('p_item').trim(),unit:val('p_unit'),price:parseFloat(val('p_price')),notes:val('p_notes').trim()};
+  if(!d.approval_id || !d.item || isNaN(d.price)){ S.pEdit = Object.assign({}, S.pEdit, d); S.err = t('needPrice'); render(); return; }
+  run(async()=>{
+    if(S.pEdit && S.pEdit.$id) await api('PATCH', tbl('prices')+'/'+S.pEdit.$id, {data:d});
+    else await api('POST', tbl('prices'), {rowId:'unique()', data:d, permissions:['read("any")', ...privPerms(S.user.$id)]});
+    S.pEdit = null; S.ok = t('savedP');
+    S.myPrices = await listRows('prices', ...myPriceQ());
+  });
+}
+function delPrice(id){ if(!confirm(t('confirmDelP'))) return; run(async()=>{ await api('DELETE', tbl('prices')+'/'+id); S.myPrices = S.myPrices.filter(x=>x.$id!==id); }); }
+function viewPrices(){
+  const v = S.pEdit || {};
+  const appName = id => { const a = S.apps.find(x=>x.$id===id); return a ? (a.company + (a.brand ? ' — '+a.brand : '')) : id; };
+  return `<div class="card"><p class="muted">${t('pHint')}</p>
+   <label>${t('pCompany')}</label><select id="p_app"><option value="">—</option>${S.apps.map(a=>`<option value="${esc(a.$id)}" ${v.approval_id===a.$id?'selected':''}>${esc(a.company + (a.brand ? ' — '+a.brand : ''))}</option>`).join('')}</select>
+   <label>${t('pItem')}</label><input id="p_item" value="${esc(v.item)}">
+   <div class="row"><div style="flex:1"><label>${t('pPrice')}</label><input id="p_price" type="number" step="0.01" dir="ltr" value="${esc(v.price ?? '')}"></div>
+   <div style="flex:1"><label>${t('pUnit')}</label><select id="p_unit">${UNITS.map(u=>`<option value="${u[0]}" ${v.unit===u[0]?'selected':''}>${S.lang==='ar'?u[0]:u[1]}</option>`).join('')}</select></div></div>
+   <label>${t('fNotes')}</label><input id="p_notes" value="${esc(v.notes)}">
+   <p class="row"><button class="btn" ${S.busy?'disabled':''} onclick="savePrice()">${v.$id?t('saveA'):t('pAdd')}</button>${v.$id?`<button class="btn ghost" onclick="cancelPrice()">${t('back')}</button>`:''}</p></div>
+   ${S.myPrices.map(p=>`<div class="card"><div class="row"><strong style="flex:1">${esc(p.item)}</strong><span class="badge b-approved">${esc(p.price)} ${t('egp')} / ${esc(p.unit)}</span></div>
+    <p class="muted">${esc(appName(p.approval_id))}${p.notes?' • '+esc(p.notes):''}</p>
+    <div class="row"><button class="btn ghost" onclick="editPrice('${esc(p.$id)}')">${t('edit')}</button><button class="btn bad" onclick="delPrice('${esc(p.$id)}')">${t('del')}</button></div></div>`).join('') || `<div class="card muted">${t('none')}</div>`}`;
+}
+
+/* ---------- views ---------- */
+function viewLogin(){
+  const reg = S.tab==='register';
+  return `<div class="card">
+   <div class="tabs"><button class="btn ghost ${!reg?'on':''}" onclick="setTab('login')">${t('login')}</button><button class="btn ghost ${reg?'on':''}" onclick="setTab('register')">${t('register')}</button></div>
+   ${reg?`<label>${t('name')}</label><input id="name" autocomplete="name">`:''}
+   <label>${t('email')}</label><input id="email" type="email" autocomplete="email" dir="ltr" value="${esc(S.email||'')}">
+   <label>${t('password')}</label><input id="password" type="password" autocomplete="${reg?'new-password':'current-password'}" dir="ltr">
+   <p><button class="btn" ${S.busy?'disabled':''} onclick="${reg?'doRegister()':'doLogin()'}">${reg?t('register'):t('login')}</button></p></div>`;
+}
+function viewMine(){
+  const v = S.draft || fromRow(S.mine);
+  const st = S.mine?.status;
+  return `<div class="card">
+   ${st?`<p>${t('yourStatus')}: <span class="badge b-${st}">${t('st_'+st)}</span></p>`:''}
+   <p class="muted">${t('hintPending')}</p>
+   <label>${t('fName')}</label><input id="f_name" value="${esc(v.name)}">
+   <label>${t('fPhones')}</label><input id="f_phones" dir="ltr" value="${esc(v.phones)}">
+   <label>${t('fAddr')}</label><input id="f_addr" value="${esc(v.address)}">
+   <label>${t('fGovs')}</label>
+   <div class="grid">${GOVS.map(g=>`<label><input type="checkbox" name="gov" value="${g[0]}" ${(v.governorates||[]).includes(g[0])?'checked':''}> ${S.lang==='ar'?g[0]:g[1]}</label>`).join('')}</div>
+   <label>${t('fBrands')}</label><input id="f_brands" value="${esc(v.brands)}">
+   <div class="row"><div style="flex:1"><label>${t('fLat')}</label><input id="f_lat" dir="ltr" value="${esc(v.lat)}"></div>
+   <div style="flex:1"><label>${t('fLng')}</label><input id="f_lng" dir="ltr" value="${esc(v.lng)}"></div></div>
+   <p><button class="btn ghost" onclick="geo()">${t('geo')}</button></p>
+   <label>${t('fNotes')}</label><textarea id="f_notes">${esc(v.notes)}</textarea>
+   <p><button class="btn" ${S.busy?'disabled':''} onclick="saveMine()">${t('save')}</button></p></div>`;
+}
+function viewAdmin(){
+  const rows = S.list.filter(r=>S.filter==='all'||r.status===S.filter);
+  return `<div class="card"><div class="tabs">${['pending','approved','rejected','all'].map(x=>`<button class="btn ghost ${S.filter===x?'on':''}" onclick="S.filter='${x}';render()">${x==='all'?t('all'):t('st_'+x)}</button>`).join('')}</div></div>
+   ${rows.length?rows.map(r=>`<div class="card">
+    <div class="row"><strong style="flex:1">${esc(r.name)}</strong><span class="badge b-${r.status}">${t('st_'+r.status)}</span></div>
+    <p class="muted">${t('phones')}: <span dir="ltr">${esc((r.phones||[]).join(' - '))}</span><br>${t('govs')}: ${esc((r.governorates||[]).map(govLabel).join('، '))}<br>${t('brands')}: ${esc((r.brands||[]).join('، '))}<br>${esc(r.address||'')}</p>
+    <div class="row"><button class="btn ok" onclick="setStatus('${r.$id}','${esc(r.owner_id)}','approved')">${t('approve')}</button><button class="btn bad" onclick="setStatus('${r.$id}','${esc(r.owner_id)}','rejected')">${t('reject')}</button></div></div>`).join(''):`<div class="card muted">${t('none')}</div>`}`;
+}
+function render(){
+  document.documentElement.lang=S.lang; document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  const nav = S.user ? `<button class="btn ghost ${S.view==='mine'?'on':''}" onclick="openMine()">${t('mine')}</button><button class="btn ghost ${S.view==='prices'?'on':''}" onclick="openPrices()">${t('pricesTab')}</button>${isAdmin()?`<button class="btn ghost ${S.view==='admin'?'on':''}" onclick="openAdmin()">${t('admin')}</button><button class="btn ghost ${(S.view==='apps'||S.view==='appForm')?'on':''}" onclick="openApps()">${t('apps')}</button>`:''}<button class="btn ghost" onclick="doLogout()">${t('logout')}</button>`:'';
+  document.getElementById('app').innerHTML = `
+  <header><h1>${t('app')}<small>${t('sub')}</small></h1>${nav}<button class="btn ghost" onclick="toggleLang()">${t('lang')}</button><button class="btn ghost" onclick="S.about=true;render()">${t('about')}</button></header>
+  <main>${S.err?`<div class="msg err">${esc(S.err)}</div>`:''}${S.ok?`<div class="msg ok">${esc(S.ok)}</div>`:''}${S.busy?`<p class="muted">${t('loading')}</p>`:''}
+  ${!S.user?viewLogin():S.view==='admin'?viewAdmin():S.view==='apps'?viewApps():S.view==='appForm'?viewAppForm():S.view==='prices'?viewPrices():viewMine()}</main>
+  <footer>${t('company')}</footer>
+  ${S.about?`<div class="overlay" onclick="S.about=false;render()"><div class="modal" onclick="event.stopPropagation()"><h2>${t('devName')}</h2><p style="color:var(--gold)">${t('company')}</p>
+   <p dir="ltr"><a href="tel:01027488896">01027488896</a><br><a href="tel:01125095956">01125095956</a></p>
+   <button class="btn" onclick="S.about=false;render()">${t('close')}</button></div></div>`:''}`;
+}
+(async function init(){ try{ await afterLogin(); }catch(e){ S.user=null; } render(); })();
+</script>
+</body>
+</html>
