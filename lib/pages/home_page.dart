@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../widgets/approval_card.dart';
 import '../widgets/malath_scaffold.dart';
 import 'about_dev_page.dart';
+import '../widgets/ads_banner.dart';
 import 'compare_page.dart';
 import 'distributors_page.dart';
 
@@ -103,10 +104,16 @@ class _HomePageState extends State<HomePage> {
             onRefresh: s.load,
             child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: list.length + 1,
-            itemBuilder: (_, i) => i == list.length
-                ? Padding(padding: const EdgeInsets.all(16), child: Text(s.t('disclaimer'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.white54)))
-                : ApprovalCard(list[i]),
+            itemCount: list.length + 1 + (s.ads.isNotEmpty ? 1 : 0),
+            itemBuilder: (_, i) {
+              if (s.ads.isNotEmpty) {
+                if (i == 0) return AdsBanner(s.ads);
+                i--;
+              }
+              return i == list.length
+                  ? Padding(padding: const EdgeInsets.all(16), child: Text(s.t('disclaimer'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.white54)))
+                  : ApprovalCard(list[i]);
+            },
           )),
         ),
       ]),
