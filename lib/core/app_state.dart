@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'ad.dart';
 import 'api.dart';
 import 'config.dart';
 import 'distributor.dart';
@@ -20,6 +21,8 @@ class AppState extends ChangeNotifier {
   bool fromServer = false;
   String? error;
   bool _favsLoaded = false;
+
+  List<Ad> ads = [];
 
   // distributors network
   List<Distributor> distributors = [];
@@ -92,6 +95,11 @@ class AppState extends ChangeNotifier {
     if (Config.enabled) {
       try {
         items = await Api.fetchApprovals();
+        try {
+          ads = await Api.fetchAds();
+        } catch (_) {
+          ads = [];
+        }
         fromServer = true;
         error = null;
         notifyListeners();

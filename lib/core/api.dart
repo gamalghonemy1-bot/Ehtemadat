@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'ad.dart';
 import 'config.dart';
 import 'distributor.dart';
 import 'models.dart';
@@ -70,4 +71,7 @@ class Api {
 
   static Future<List<PriceLine>> fetchPrices(String approvalId) async =>
       (await _fetchRows('prices', eqAttr: 'approval_id', eqValue: approvalId)).map(PriceLine.fromJson).toList();
+
+  static Future<List<Ad>> fetchAds() async =>
+      (await _fetchRows('ads')).map(Ad.fromJson).where((e) => e.isLive).toList();
 }

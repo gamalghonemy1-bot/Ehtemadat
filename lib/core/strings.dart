@@ -50,6 +50,7 @@ const _t = {
     'updated': 'آخر تحديث',
     'no_prices': 'لا توجد أسعار منشورة لهذا الاعتماد بعد',
     'cheapest': 'الأرخص',
+    'ad': 'إعلان',
   },
   'en': {
     'app': 'Electrical Approvals',
@@ -102,6 +103,7 @@ const _t = {
     'updated': 'Updated',
     'no_prices': 'No prices published for this approval yet',
     'cheapest': 'Cheapest',
+    'ad': 'Ad',
   },
 };
 String tr(String lang, String key) => _t[lang]![key] ?? key;

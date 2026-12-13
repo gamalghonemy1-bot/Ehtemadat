@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'config.dart';
 
 enum ApprovalStatus { valid, soon, expired, renewing }
 
 class Approval {
   final int id;
-  final String category, company, brand, products, notes;
+  final String category, company, brand, products, notes, imageId;
   final DateTime expiry;
   final bool renewing;
   final List<String> phones;
@@ -15,9 +16,14 @@ class Approval {
         brand = j['brand'] ?? '',
         products = j['products'],
         notes = j['notes'] ?? '',
+        imageId = '${j['image_id'] ?? ''}',
         expiry = DateTime.parse(j['expiry']),
         renewing = j['renewing'] == true,
         phones = List<String>.from(j['phones'] ?? const []);
+
+  String? get imageUrl => imageId.isEmpty
+      ? null
+      : '${Config.endpoint}/storage/buckets/${Config.bucketId}/files/$imageId/view?project=${Config.projectId}';
 
   int get daysLeft => expiry.difference(DateTime.now()).inDays;
 
