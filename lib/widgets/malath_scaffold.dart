@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
-import '../core/theme.dart';
+import 'common.dart';
 
-/// Every page in the app uses this scaffold so the developer
-/// credit appears on all screens.
+/// Scaffold for secondary screens (compare, prices, about): same look,
+/// and the developer credit stays visible at the bottom.
 class MalathScaffold extends StatelessWidget {
   final Widget body;
   final String? title;
@@ -18,21 +18,10 @@ class MalathScaffold extends StatelessWidget {
     return Directionality(
       textDirection: s.lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        appBar: AppBar(title: Text(title ?? s.t('app')), actions: actions),
+        appBar: AppBar(title: Text(title ?? s.t('app'), maxLines: 1, overflow: TextOverflow.ellipsis), actions: actions),
         body: SafeArea(child: body),
         floatingActionButton: fab,
-        bottomNavigationBar: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          color: kSurface,
-          child: SafeArea(
-            top: false,
-            child: Text(
-              s.t('company'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: kGold, fontWeight: FontWeight.w600, fontSize: 13),
-            ),
-          ),
-        ),
+        bottomNavigationBar: const SafeArea(top: false, child: CreditStrip()),
       ),
     );
   }
