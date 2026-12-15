@@ -19,6 +19,7 @@ class AppState extends ChangeNotifier {
   final Set<int> favorites = {};
   final Set<int> compare = {};
   bool fromServer = false;
+  bool loaded = false;
   String? error;
   bool _favsLoaded = false;
 
@@ -101,6 +102,7 @@ class AppState extends ChangeNotifier {
           ads = [];
         }
         fromServer = true;
+        loaded = true;
         error = null;
         notifyListeners();
         return;
@@ -114,6 +116,7 @@ class AppState extends ChangeNotifier {
     final raw = await rootBundle.loadString('assets/data/approvals.json');
     items = (json.decode(raw) as List).map((e) => Approval.fromJson(e)).toList();
     fromServer = false;
+    loaded = true;
     notifyListeners();
   }
 

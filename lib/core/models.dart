@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'config.dart';
+import 'theme.dart';
 
 enum ApprovalStatus { valid, soon, expired, renewing }
 
@@ -34,10 +35,10 @@ class Approval {
   }
 
   Color get color => switch (status) {
-        ApprovalStatus.valid => const Color(0xFF2E9E5B),
-        ApprovalStatus.soon => const Color(0xFFE0A800),
-        ApprovalStatus.renewing => const Color(0xFFE8772E),
-        ApprovalStatus.expired => const Color(0xFFD64545),
+        ApprovalStatus.valid => kOk,
+        ApprovalStatus.soon => kWarn,
+        ApprovalStatus.renewing => kRenew,
+        ApprovalStatus.expired => kBad,
       };
 
   String get statusKey => status.name;
