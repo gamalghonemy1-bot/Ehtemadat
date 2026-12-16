@@ -21,8 +21,8 @@ class DeveloperCard extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(color: kGold, borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.code_rounded, color: kNavy, size: 26),
+              decoration: BoxDecoration(color: kSpark, borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.code_rounded, color: kInk, size: 26),
             ),
             const SizedBox(width: 14),
             Expanded(

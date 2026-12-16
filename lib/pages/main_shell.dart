@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'compare_page.dart';
 import 'distributors_page.dart';
@@ -26,13 +27,15 @@ class _MainShellState extends State<MainShell> {
     return Directionality(
       textDirection: s.lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: IndexedStack(
-            index: _i,
-            children: [for (var k = 0; k < pages.length; k++) _visited.contains(k) ? pages[k] : const SizedBox.shrink()],
+        body: Column(children: [
+          Container(height: MediaQuery.of(context).padding.top, color: kInk),
+          Expanded(
+            child: IndexedStack(
+              index: _i,
+              children: [for (var k = 0; k < pages.length; k++) _visited.contains(k) ? pages[k] : const SizedBox.shrink()],
+            ),
           ),
-        ),
+        ]),
         floatingActionButton: (s.compare.length >= 2 && (_i == 0 || _i == 2))
             ? FloatingActionButton.extended(
                 icon: const Icon(Icons.compare_arrows_rounded),

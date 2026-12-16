@@ -50,33 +50,30 @@ class _HomeTabState extends State<HomeTab> {
         title: s.t('app'),
         subtitle: s.t('sub'),
         showMark: true,
+        bottom: TextField(
+                  controller: _search,
+                  onChanged: (v) => setState(() => q = v),
+                  decoration: InputDecoration(
+                    hintText: s.t('search'),
+                    prefixIcon: const Icon(Icons.search, color: kMuted),
+                    suffixIcon: q.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close, color: kMuted, size: 20),
+                            onPressed: () {
+                              _search.clear();
+                              setState(() => q = '');
+                            },
+                          ),
+                  ),
+                ),
         actions: [
           IconButton(
             tooltip: s.t('lang'),
             onPressed: s.toggleLang,
-            icon: const Icon(Icons.translate, color: kMuted),
+            icon: const Icon(Icons.translate, color: kOnPrimary),
           ),
         ],
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-        child: TextField(
-          controller: _search,
-          onChanged: (v) => setState(() => q = v),
-          decoration: InputDecoration(
-            hintText: s.t('search'),
-            prefixIcon: const Icon(Icons.search, color: kMuted),
-            suffixIcon: q.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.close, color: kMuted, size: 20),
-                    onPressed: () {
-                      _search.clear();
-                      setState(() => q = '');
-                    },
-                  ),
-          ),
-        ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -202,7 +199,7 @@ class _HomeTabState extends State<HomeTab> {
           backgroundColor: kSurface,
           side: BorderSide(color: sel ? kGold : kLine),
           shape: const StadiumBorder(),
-          labelStyle: TextStyle(color: sel ? kNavy : kText, fontWeight: FontWeight.w600, fontSize: 13),
+          labelStyle: TextStyle(color: sel ? kOnPrimary : kText, fontWeight: FontWeight.w600, fontSize: 13),
         ),
       );
 }

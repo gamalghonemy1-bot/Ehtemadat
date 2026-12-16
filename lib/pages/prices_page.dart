@@ -82,7 +82,7 @@ class _PricesPageState extends State<PricesPage> {
           ),
         ),
         if (error != null)
-          Padding(padding: const EdgeInsets.all(8), child: Text(error!, style: const TextStyle(fontSize: 11, color: Colors.orangeAccent))),
+          Padding(padding: const EdgeInsets.all(8), child: Text(error!, style: const TextStyle(fontSize: 11, color: kWarn))),
         Expanded(
           child: loading
               ? const Center(child: CircularProgressIndicator())
@@ -118,7 +118,7 @@ class _PricesPageState extends State<PricesPage> {
             Expanded(child: Text(p.item, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold))),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text('$priceText ${s.t('egp')}', style: const TextStyle(color: kGold, fontSize: 17, fontWeight: FontWeight.bold)),
-              if (p.unit.isNotEmpty) Text('/ ${p.unit}', style: const TextStyle(fontSize: 11, color: Colors.white60)),
+              if (p.unit.isNotEmpty) Text('/ ${p.unit}', style: const TextStyle(fontSize: 11, color: kMuted)),
             ]),
           ]),
           if (isCheapest)
@@ -134,7 +134,7 @@ class _PricesPageState extends State<PricesPage> {
               if (p.updatedDate.isNotEmpty) '${s.t('updated')} ${p.updatedDate}',
               if (p.notes.isNotEmpty) p.notes,
             ].join(' • '),
-            style: const TextStyle(fontSize: 12, color: Colors.white60),
+            style: const TextStyle(fontSize: 12, color: kMuted),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 10),

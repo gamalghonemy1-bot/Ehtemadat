@@ -60,22 +60,19 @@ class _DistributorsViewState extends State<DistributorsView> {
       ScreenHeader(
         title: s.t('distributors'),
         subtitle: status,
+        bottom: TextField(
+                  onChanged: (v) => setState(() => q = v),
+                  decoration: InputDecoration(hintText: s.t('search_dist'), prefixIcon: const Icon(Icons.search, color: kMuted)),
+                ),
         actions: [
           IconButton(
             tooltip: s.t('near_me'),
             onPressed: s.locating ? null : s.locate,
             icon: s.locating
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: kGold))
-                : const Icon(Icons.my_location, color: kGold),
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: kOnPrimary))
+                : const Icon(Icons.my_location, color: kOnPrimary),
           ),
         ],
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-        child: TextField(
-          onChanged: (v) => setState(() => q = v),
-          decoration: InputDecoration(hintText: s.t('search_dist'), prefixIcon: const Icon(Icons.search, color: kMuted)),
-        ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
