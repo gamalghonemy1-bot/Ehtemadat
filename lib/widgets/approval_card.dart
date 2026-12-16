@@ -35,6 +35,7 @@ class ApprovalCard extends StatelessWidget {
           color: kSurface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: kLine),
+          boxShadow: const [BoxShadow(color: Color(0x0F0F2236), blurRadius: 6, offset: Offset(0, 1))],
         ),
         child: Container(
           decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: a.color, width: 4))),
@@ -92,7 +93,7 @@ class ApprovalCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: meter,
                     minHeight: 4,
-                    backgroundColor: Colors.white10,
+                    backgroundColor: kTrack,
                     valueColor: AlwaysStoppedAnimation(a.color),
                   ),
                 ),

@@ -69,7 +69,7 @@ class _AdsBannerState extends State<AdsBanner> {
                   else
                     Container(
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(colors: [kPrimary, Color(0xFF1F6FEB)]),
+                        gradient: LinearGradient(colors: [kPrimary, kInk]),
                       ),
                     ),
                   Container(

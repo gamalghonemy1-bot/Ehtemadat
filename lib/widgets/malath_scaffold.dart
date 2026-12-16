@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/theme.dart';
 import 'common.dart';
 
 /// Scaffold for secondary screens (compare, prices, about): same look,
@@ -18,7 +19,12 @@ class MalathScaffold extends StatelessWidget {
     return Directionality(
       textDirection: s.lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        appBar: AppBar(title: Text(title ?? s.t('app'), maxLines: 1, overflow: TextOverflow.ellipsis), actions: actions),
+        appBar: AppBar(
+          title: Text(title ?? s.t('app'), maxLines: 1, overflow: TextOverflow.ellipsis),
+          actions: actions,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: Container(decoration: const BoxDecoration(gradient: kHeroGradient)),
+        ),
         body: SafeArea(child: body),
         floatingActionButton: fab,
         bottomNavigationBar: const SafeArea(top: false, child: CreditStrip()),

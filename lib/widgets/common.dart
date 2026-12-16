@@ -12,49 +12,59 @@ class CreditStrip extends StatelessWidget {
     final s = context.watch<AppState>();
     return Container(
       width: double.infinity,
-      color: const Color(0xFF090C10),
+      color: kRaised,
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Text(
         s.t('company'),
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 11, color: kGold.withOpacity(.85), fontWeight: FontWeight.w500),
+        style: const TextStyle(fontSize: 11, color: kPrimary, fontWeight: FontWeight.w700),
       ),
     );
   }
 }
 
-/// Screen title block used at the top of every tab.
+/// Hero band at the top of every tab: gradient, brand mark, title, optional search field.
 class ScreenHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final bool showMark;
   final List<Widget> actions;
-  const ScreenHeader({super.key, required this.title, this.subtitle, this.showMark = false, this.actions = const []});
+  final Widget? bottom;
+  const ScreenHeader({super.key, required this.title, this.subtitle, this.showMark = false, this.actions = const [], this.bottom});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 6),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        if (showMark)
-          Container(
-            width: 42,
-            height: 42,
-            margin: const EdgeInsetsDirectional.only(end: 12),
-            decoration: BoxDecoration(color: kGold, borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.bolt_rounded, color: kNavy, size: 26),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 18),
+      decoration: const BoxDecoration(
+        gradient: kHeroGradient,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          if (showMark)
+            Container(
+              width: 42,
+              height: 42,
+              margin: const EdgeInsetsDirectional.only(end: 12),
+              decoration: BoxDecoration(color: kSpark, borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.bolt_rounded, color: kInk, size: 26),
+            ),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.25, color: kOnPrimary)),
+              if (subtitle != null && subtitle!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(subtitle!, style: const TextStyle(fontSize: 12, color: Color(0xC7FFFFFF), height: 1.4)),
+                ),
+            ]),
           ),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.25)),
-            if (subtitle != null && subtitle!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(subtitle!, style: const TextStyle(fontSize: 12, color: kMuted, height: 1.4)),
-              ),
-          ]),
-        ),
-        ...actions,
+          ...actions,
+        ]),
+        if (bottom != null)
+          Padding(padding: const EdgeInsetsDirectional.only(top: 14, end: 8), child: bottom!),
       ]),
     );
   }
