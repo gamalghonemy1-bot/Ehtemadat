@@ -5,12 +5,13 @@ import 'package:provider/provider.dart';
 import 'core/app_state.dart';
 import 'core/theme.dart';
 import 'pages/main_shell.dart';
+import 'pages/welcome_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
     systemNavigationBarColor: kSurface,
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
@@ -33,7 +34,9 @@ class App extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const MainShell(),
+      home: !s.bootDone
+          ? const Scaffold(body: SizedBox.shrink())
+          : (s.welcomed ? const MainShell() : const WelcomePage()),
     );
   }
 }
