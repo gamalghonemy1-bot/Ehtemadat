@@ -67,13 +67,7 @@ class _HomeTabState extends State<HomeTab> {
                           ),
                   ),
                 ),
-        actions: [
-          IconButton(
-            tooltip: s.t('lang'),
-            onPressed: s.toggleLang,
-            icon: const Icon(Icons.translate, color: kOnPrimary),
-          ),
-        ],
+        actions: [HeaderButton(icon: Icons.translate, tooltip: s.t('lang'), onPressed: s.toggleLang)],
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -100,9 +94,9 @@ class _HomeTabState extends State<HomeTab> {
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
         child: Row(children: [
-          _statTile(s.t('stat_valid'), count(_Stat.valid), kOk, _Stat.valid),
-          _statTile(s.t('stat_soon'), count(_Stat.soon), kWarn, _Stat.soon),
-          _statTile(s.t('stat_expired'), count(_Stat.expired), kBad, _Stat.expired),
+          _statTile(s.t('stat_valid'), count(_Stat.valid), kTileGreen, kOnTileGreen, _Stat.valid),
+          _statTile(s.t('stat_soon'), count(_Stat.soon), kTileYellow, kOnTileYellow, _Stat.soon),
+          _statTile(s.t('stat_expired'), count(_Stat.expired), kTileRed, kOnTileRed, _Stat.expired),
         ]),
       ),
       SizedBox(
@@ -138,7 +132,7 @@ class _HomeTabState extends State<HomeTab> {
 
     final bodyCount = list.isEmpty ? 1 : list.length;
     return RefreshIndicator(
-      color: kGold,
+      color: kInk,
       onRefresh: s.load,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -156,7 +150,7 @@ class _HomeTabState extends State<HomeTab> {
           if (list.isEmpty) {
             return s.loaded
                 ? EmptyState(icon: Icons.search_off_rounded, title: s.t('no_results'), hint: s.t('no_results_hint'))
-                : const Padding(padding: EdgeInsets.all(56), child: Center(child: CircularProgressIndicator(color: kGold)));
+                : const Padding(padding: EdgeInsets.all(56), child: Center(child: CircularProgressIndicator(color: kInk)));
           }
           return ApprovalCard(list[j]);
         },
@@ -164,7 +158,7 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  Widget _statTile(String label, int n, Color c, _Stat st) {
+  Widget _statTile(String label, int n, Color bg, Color fg, _Stat st) {
     final sel = stat == st;
     return Expanded(
       child: GestureDetector(
@@ -172,16 +166,16 @@ class _HomeTabState extends State<HomeTab> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: sel ? c.withOpacity(.16) : kSurface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: sel ? c : kLine),
+            color: bg,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: sel ? kInk : Colors.transparent, width: 1.5),
           ),
           child: Column(children: [
-            Text('$n', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: c, height: 1.1)),
+            Text('$n', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: fg, height: 1.1)),
             const SizedBox(height: 3),
-            Text(label, style: const TextStyle(fontSize: 11, color: kMuted)),
+            Text(label, style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -195,9 +189,9 @@ class _HomeTabState extends State<HomeTab> {
           selected: sel,
           showCheckmark: false,
           onSelected: (_) => onTap(),
-          selectedColor: kGold,
+          selectedColor: kInk,
           backgroundColor: kSurface,
-          side: BorderSide(color: sel ? kGold : kLine),
+          side: BorderSide(color: sel ? kInk : kLine),
           shape: const StadiumBorder(),
           labelStyle: TextStyle(color: sel ? kOnPrimary : kText, fontWeight: FontWeight.w600, fontSize: 13),
         ),

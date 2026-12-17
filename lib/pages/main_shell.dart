@@ -28,7 +28,7 @@ class _MainShellState extends State<MainShell> {
       textDirection: s.lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         body: Column(children: [
-          Container(height: MediaQuery.of(context).padding.top, color: kInk),
+          Container(height: MediaQuery.of(context).padding.top, color: kHero),
           Expanded(
             child: IndexedStack(
               index: _i,

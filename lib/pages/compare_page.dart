@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_state.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
+import '../widgets/common.dart';
 import '../widgets/malath_scaffold.dart';
 
 class ComparePage extends StatelessWidget {
@@ -38,7 +39,7 @@ class ComparePage extends StatelessWidget {
   Widget _row(String label, String value) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(color: kGold, fontSize: 12)),
+          Text(label, style: const TextStyle(color: kMuted, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
           Text(value.isEmpty ? '-' : value, style: const TextStyle(fontSize: 13, height: 1.4)),
         ]),
@@ -70,15 +71,7 @@ class ComparePage extends StatelessWidget {
               ),
             Text(a.company, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: a.color.withOpacity(.18),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: a.color),
-              ),
-              child: Text(s.t(a.statusKey), style: TextStyle(color: a.color, fontWeight: FontWeight.bold, fontSize: 12)),
-            ),
+            Align(alignment: AlignmentDirectional.centerStart, child: StatusPill(s.t(a.statusKey), a.pillBg, a.pillFg)),
             const SizedBox(height: 12),
             _row(s.t('expiry'), DateFormat('yyyy-MM-dd').format(a.expiry)),
             _row(s.t('daysleft'), days >= 0 ? '$days ${s.t('days')}' : s.t('expired')),

@@ -65,17 +65,16 @@ class _DistributorsViewState extends State<DistributorsView> {
                   decoration: InputDecoration(hintText: s.t('search_dist'), prefixIcon: const Icon(Icons.search, color: kMuted)),
                 ),
         actions: [
-          IconButton(
+          HeaderButton(
+            icon: Icons.my_location,
             tooltip: s.t('near_me'),
             onPressed: s.locating ? null : s.locate,
-            icon: s.locating
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: kOnPrimary))
-                : const Icon(Icons.my_location, color: kOnPrimary),
+            child: s.locating ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: kInk)) : null,
           ),
         ],
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
         child: DropdownButtonFormField<String?>(
           value: gov,
           isExpanded: true,
@@ -95,7 +94,7 @@ class _DistributorsViewState extends State<DistributorsView> {
         ),
       Expanded(
         child: RefreshIndicator(
-          color: kGold,
+          color: kInk,
           onRefresh: () async {
             await s.loadDistributors();
             await s.locate();
@@ -136,8 +135,8 @@ class _DistributorsViewState extends State<DistributorsView> {
               if (km != null)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: kGold.withOpacity(.14), borderRadius: BorderRadius.circular(20), border: Border.all(color: kGold.withOpacity(.7))),
-                  child: Text('${km.toStringAsFixed(1)} ${s.t('km')}', style: const TextStyle(color: kGold, fontWeight: FontWeight.w700, fontSize: 12)),
+                  decoration: BoxDecoration(color: kTileYellow, borderRadius: BorderRadius.circular(20)),
+                  child: Text('${km.toStringAsFixed(1)} ${s.t('km')}', style: const TextStyle(color: kOnTileYellow, fontWeight: FontWeight.w700, fontSize: 12)),
                 ),
             ]),
             if (km == null && s.userLat != null)

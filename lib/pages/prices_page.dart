@@ -85,7 +85,7 @@ class _PricesPageState extends State<PricesPage> {
           Padding(padding: const EdgeInsets.all(8), child: Text(error!, style: const TextStyle(fontSize: 11, color: kWarn))),
         Expanded(
           child: loading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator(color: kInk))
               : RefreshIndicator(
                   onRefresh: _load,
                   child: rows.isEmpty
@@ -117,7 +117,7 @@ class _PricesPageState extends State<PricesPage> {
           Row(children: [
             Expanded(child: Text(p.item, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold))),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('$priceText ${s.t('egp')}', style: const TextStyle(color: kGold, fontSize: 17, fontWeight: FontWeight.bold)),
+              Text('$priceText ${s.t('egp')}', style: const TextStyle(color: kInk, fontSize: 17, fontWeight: FontWeight.bold)),
               if (p.unit.isNotEmpty) Text('/ ${p.unit}', style: const TextStyle(fontSize: 11, color: kMuted)),
             ]),
           ]),

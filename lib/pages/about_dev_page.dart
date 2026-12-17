@@ -21,15 +21,15 @@ class DeveloperCard extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(color: kSpark, borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.code_rounded, color: kInk, size: 26),
+              decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(16)),
+              child: const Icon(Icons.code_rounded, color: kAmber, size: 26),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.t('dev_name'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(s.t('company'), style: const TextStyle(fontSize: 13, color: kGold, fontWeight: FontWeight.w500)),
+                Text(s.t('company'), style: const TextStyle(fontSize: 13, color: kMuted, fontWeight: FontWeight.w600)),
               ]),
             ),
           ]),
@@ -44,12 +44,12 @@ class DeveloperCard extends StatelessWidget {
                 Expanded(child: Text(p, textDirection: TextDirection.ltr, textAlign: TextAlign.start, style: const TextStyle(fontSize: 15))),
                 IconButton(
                   tooltip: s.t('call'),
-                  icon: const Icon(Icons.call, color: kGold, size: 20),
+                  icon: const Icon(Icons.call, color: kInk, size: 20),
                   onPressed: () => launchUrl(Uri.parse('tel:$p')),
                 ),
                 IconButton(
                   tooltip: s.t('whatsapp'),
-                  icon: const Icon(Icons.chat_bubble_outline, color: kGold, size: 20),
+                  icon: const Icon(Icons.chat_bubble_outline, color: kInk, size: 20),
                   onPressed: () => launchUrl(Uri.parse('https://wa.me/20${p.substring(1)}'), mode: LaunchMode.externalApplication),
                 ),
               ]),
