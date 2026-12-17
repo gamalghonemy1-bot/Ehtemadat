@@ -41,6 +41,20 @@ class Approval {
         ApprovalStatus.expired => kBad,
       };
 
+  Color get pillBg => switch (status) {
+        ApprovalStatus.valid => kTileGreen,
+        ApprovalStatus.soon => kTileYellow,
+        ApprovalStatus.renewing => kTileOrange,
+        ApprovalStatus.expired => kTileRed,
+      };
+
+  Color get pillFg => switch (status) {
+        ApprovalStatus.valid => kOnTileGreen,
+        ApprovalStatus.soon => kOnTileYellow,
+        ApprovalStatus.renewing => kOnTileOrange,
+        ApprovalStatus.expired => kOnTileRed,
+      };
+
   String get statusKey => status.name;
 
   bool matches(String q) {

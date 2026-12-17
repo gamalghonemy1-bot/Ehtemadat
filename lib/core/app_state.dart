@@ -20,6 +20,8 @@ class AppState extends ChangeNotifier {
   final Set<int> compare = {};
   bool fromServer = false;
   bool loaded = false;
+  bool bootDone = false;
+  bool welcomed = false;
   String? error;
   bool _favsLoaded = false;
 
@@ -81,6 +83,7 @@ class AppState extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       favorites.addAll((p.getStringList('fav') ?? []).map(int.parse));
+      welcomed = p.getBool('welcomed') ?? false;
     } catch (_) {}
   }
 
@@ -93,6 +96,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> load() async {
     await _loadFavs();
+    if (!bootDone) {
+      bootDone = true;
+      notifyListeners();
+    }
     if (Config.enabled) {
       try {
         items = await Api.fetchApprovals();
@@ -118,6 +125,15 @@ class AppState extends ChangeNotifier {
     fromServer = false;
     loaded = true;
     notifyListeners();
+  }
+
+  Future<void> setWelcomed() async {
+    welcomed = true;
+    notifyListeners();
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setBool('welcomed', true);
+    } catch (_) {}
   }
 
   String t(String k) => tr(lang, k);
