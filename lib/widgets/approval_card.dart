@@ -33,10 +33,9 @@ class ApprovalCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: kSurface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: kLine),
-          boxShadow: const [BoxShadow(color: Color(0x0F0F2236), blurRadius: 6, offset: Offset(0, 1))],
-        ),
+                  ),
         child: Container(
           decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: a.color, width: 4))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -56,7 +55,7 @@ class ApprovalCard extends StatelessWidget {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(a.category, style: const TextStyle(fontSize: 12, color: kGold, fontWeight: FontWeight.w500)),
+                      Text(a.category, style: const TextStyle(fontSize: 12, color: kMuted, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 3),
                       Text(a.company, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.3)),
                       if (a.brand.isNotEmpty)
@@ -69,13 +68,13 @@ class ApprovalCard extends StatelessWidget {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: s.t('favorites'),
-                    icon: Icon(fav ? Icons.star_rounded : Icons.star_border_rounded, color: fav ? kGold : kMuted),
+                    icon: Icon(fav ? Icons.star_rounded : Icons.star_border_rounded, color: fav ? kAmber : kMuted),
                     onPressed: () => s.toggleFav(a.id),
                   ),
                 ]),
                 const SizedBox(height: 10),
                 Row(children: [
-                  StatusPill(s.t(a.statusKey), a.color),
+                  StatusPill(s.t(a.statusKey), a.pillBg, a.pillFg),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -141,8 +140,8 @@ class ApprovalCard extends StatelessWidget {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: s.t('compare'),
-                    icon: Icon(Icons.compare_arrows_rounded, color: cmp ? kGold : kMuted),
-                    style: cmp ? IconButton.styleFrom(backgroundColor: kGold.withOpacity(.15)) : null,
+                    icon: Icon(Icons.compare_arrows_rounded, color: cmp ? kInk : kMuted),
+                    style: cmp ? IconButton.styleFrom(backgroundColor: kHero) : null,
                     onPressed: () => s.toggleCompare(a.id),
                   ),
                 ]),

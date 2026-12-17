@@ -67,24 +67,21 @@ class _AdsBannerState extends State<AdsBanner> {
                       errorBuilder: (_, __, ___) => Container(color: kSurface),
                     )
                   else
+                    Container(color: kHero),
+                  if (a.imageUrl != null)
                     Container(
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(colors: [kPrimary, kInk]),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black87],
+                        ),
                       ),
                     ),
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black87],
-                      ),
-                    ),
-                  ),
                   Positioned(
                     left: 12, right: 12, bottom: 10,
                     child: Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white)),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: a.imageUrl != null ? Colors.white : kInk)),
                   ),
                   Positioned(
                     top: 8, right: 8,
